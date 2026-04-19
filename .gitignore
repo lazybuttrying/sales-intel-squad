@@ -1,0 +1,51 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Data files generated at runtime (Gmail tokens, sent/opens/replies, waitlist,
+# usage, billing events, OAuth states). Some contain user PII or encrypted
+# refresh tokens — keep them off GitHub.
+/data/
+backend/data/
+*.jsonl
+
+# Operational scratch
+/prospects.csv
+/tmp/
+sis-pilot/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker
+docker-compose.override.yml

@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cold Email Template Schema",
+  "description": "12개 대표 상황×구조 조합 템플릿의 merge-tag 스키마. draft.py/sequencer.py에서 치환 대상 필드를 정의한다.",
+  "version": "1.0.0",
+  "updatedAt": "2026-04-19",
+
+  "commonFields": {
+    "sender": {
+      "sender_name": { "type": "string", "required": true, "example": "김도연" },
+      "sender_title": { "type": "string", "required": true, "example": "Growth Lead" },
+      "sender_company": { "type": "string", "required": true, "example": "ColdMail.kr" },
+      "sender_link": { "type": "string", "required": false, "example": "https://linkedin.com/in/..." }
+    },
+    "recipient": {
+      "recipient_first_name": { "type": "string", "required": true, "example": "지훈" },
+      "recipient_full_name": { "type": "string", "required": true, "example": "박지훈" },
+      "recipient_title": { "type": "string", "required": true, "example": "CS팀 리드" },
+      "recipient_company": { "type": "string", "required": true, "example": "쿠팡" },
+      "recipient_department": { "type": "string", "required": false, "example": "CX Operations" }
+    },
+    "research": {
+      "trigger_event": { "type": "string", "required": true, "example": "시리즈 C 투자 유치" },
+      "trigger_date": { "type": "string", "format": "date", "required": false, "example": "2026-03-14" },
+      "trigger_source_url": { "type": "string", "required": false }
+    },
+    "guards": {
+      "max_body_words": 150,
+      "max_subject_words": 8,
+      "spam_blocklist": ["무료", "확정", "100%", "긴급", "즉시"],
+      "voice_ratio_you_vs_we": "2:1"
+    }
+  },
+
+  "guardsByCountry": {
+    "KR": {
+      "language": "ko",
+      "formality": 3,
+      "max_body_chars": 450,
+      "spam_blocklist": ["무료", "100% 보장", "단독", "역대급", "긴급", "빠른 답변 부탁"],
+      "must_include": ["unsubscribe_link", "sender_business_info"],
+      "subject_prefix_rule": "ad_if_marketing",
+      "greeting": "{recipient_full_name} {recipient_title}님 안녕하세요.",
+      "signoff": "감사합니다.",
+      "legal_basis": "정보통신망법 §50"
+    },
+    "US": {
+      "language": "en",
+      "formality": 2,
+      "max_body_words": 90,
+      "spam_blocklist": ["revolutionary", "game-changing", "synergy", "leverage", "best-in-class", "ASAP", "!!!"],
+      "must_include": ["physical_address", "unsubscribe_link"],
+      "greeting": "Hi {recipient_first_name},",
+      "signoff": "Best,",
+      "legal_basis": "CAN-SPAM Act"
+    },
+    "JP": {
+      "language": "ja",
+      "formality": 5,
+      "max_body_chars": 600,
+      "spam_blocklist": ["特別価格", "限定", "今すぐ", "絶対", "激安"],
+      "must_include": ["opening_apology", "sender_full_info", "unsubscribe_link"],
+      "opening_apology": "突然のご連絡、誠に失礼いたします。",
+      "greeting": "{recipient_company} {recipient_title} {recipient_last_name}様",
+      "signoff": "ご多忙のところ恐れ入りますが、ご検討のほどよろしくお願い申し上げます。",
+      "legal_basis": "特定電子メール法"
+    },
+    "CN": {
+      "language": "zh-CN",
+      "formality": 4,
+      "max_body_chars": 350,
+      "spam_blocklist": ["免费", "独家", "100%", "保证"],
+      "prohibited_topics": ["政治", "香港", "台湾", "新疆", "西藏"],
+      "must_include": ["wechat_contact", "unsubscribe_link"],
+      "greeting": "尊敬的{recipient_last_name}{recipient_title}:",
+      "signoff": "此致\n敬礼!",
+      "legal_basis": "PIPL"
+    },
+    "DE": {
+      "language": "de",
+      "formality": 5,
+      "max_body_words": 140,
+      "spam_blocklist": ["revolutionär", "einzigartig", "unschlagbar", "100% garantiert"],
+      "must_include": ["impressum", "unsubscribe_link", "lia_basis"],
+      "greeting": "Sehr geehrte(r) {recipient_salutation} {recipient_last_name},",
+      "signoff": "Mit freundlichen Grüßen,",
+      "legal_basis": "DSGVO/GDPR + ePrivacy"
+    },
+    "UK": {
+      "language": "en-GB",
+      "formality": 3,
+      "max_body_words": 120,
+      "spam_blocklist": ["amazing", "huge", "revolutionary", "ASAP", "!!!"],
+      "must_include": ["unsubscribe_link", "soft_opt_in_basis"],
+      "greeting": "Dear {recipient_salutation} {recipient_last_name},",
+      "signoff": "Kind regards,",
+      "legal_basis": "UK GDPR + PECR"
+    },
+    "SG": {
+      "language": "en",
+      "formality": 3,
+      "max_body_words": 100,
+      "spam_blocklist": ["lah", "leh", "guaranteed 100%"],
+      "prohibited_topics": ["religion", "ethnicity"],
+      "must_include": ["unsubscribe_link", "pdpa_notice"],
+      "greeting": "Hi {recipient_first_name},",
+      "signoff": "Best regards,",
+      "legal_basis": "PDPA + Spam Control Act"
+    }
+  },
+
+  "industryFormalityMatrix": {
+    "_docs": "셀 값은 본문 격식 점수 1(캐주얼)~5(매우 격식). country × industry 조합으로 톤을 결정한다.",
+    "SaaS":       { "KR": 3, "US": 2, "JP": 4, "CN": 3, "DE": 4, "UK": 3, "SG": 2 },
+    "Ecommerce":  { "KR": 3, "US": 2, "JP": 4, "CN": 3, "DE": 3, "UK": 3, "SG": 2 },
+    "Manufacturing": { "KR": 4, "US": 3, "JP": 5, "CN": 4, "DE": 5, "UK": 4, "SG": 3 },
+    "PublicSector":  { "KR": 5, "US": 4, "JP": 5, "CN": 5, "DE": 5, "UK": 4, "SG": 4 },
+    "Finance":    { "KR": 4, "US": 3, "JP": 5, "CN": 4, "DE": 5, "UK": 4, "SG": 3 },
+    "Healthcare": { "KR": 4, "US": 3, "JP": 5, "CN": 4, "DE": 5, "UK": 4, "SG": 4 }
+  },
+
+  "sendWindows": {
+    "KR": { "days": ["Tue", "Wed", "Thu"], "hours": "09:30-11:00", "avoid": ["Fri PM", "holidays ±7d"] },
+    "US": { "days": ["Tue", "Wed", "Thu"], "hours": "10:00-11:00", "avoid": ["Fri PM", "Thanksgiving week", "12/20-1/2"] },
+    "JP": { "days": ["Tue", "Wed", "Thu"], "hours": "10:00-11:30", "avoid": ["Fri PM", "GW", "Obon", "12/28-1/5"] },
+    "CN": { "days": ["Tue", "Wed", "Thu"], "hours": "09:30-11:00, 14:00-16:00", "avoid": ["Spring Festival ±14d", "Golden Week", "lunch 12:00-13:30"] },
+    "DE": { "days": ["Tue", "Wed"], "hours": "09:00-10:30", "avoid": ["Fri PM", "August", "12/23-1/6"] },
+    "UK": { "days": ["Tue", "Wed", "Thu"], "hours": "10:00-11:00", "avoid": ["Fri PM", "Bank Holidays", "Xmas-Boxing Day"] },
+    "SG": { "days": ["Tue", "Wed", "Thu"], "hours": "09:30-11:00", "avoid": ["Fri PM", "Chinese New Year", "Hari Raya"] }
+  },
+
+  "ctaByCountry": {
+    "KR": { "modeA": "화요일 오전 or 목요일 오후, 15분 통화 가능하실까요?", "modeB": "1페이지 요약 보내드려도 괜찮으실까요?" },
+    "US": { "modeA": "Worth 15 min next Tue or Thu?", "modeB": "Want me to send the 2-page breakdown?" },
+    "JP": { "modeA": "来週火曜か木曜、15分ほどお時間いただけますでしょうか。", "modeB": "資料をお送りしてもよろしいでしょうか。" },
+    "CN": { "modeA": "下周二或周四15分钟电话，您方便吗?", "modeB": "需要我把详细方案发您参考吗?" },
+    "DE": { "modeA": "Hätten Sie nächste Woche 15 Minuten Zeit für ein kurzes Gespräch?", "modeB": "Darf ich Ihnen die Zusammenfassung (1 Seite) zusenden?" },
+    "UK": { "modeA": "Would you be open to a brief 15-min chat next week?", "modeB": "Happy to share a short summary if that's useful." },
+    "SG": { "modeA": "Would 15 min next Tue or Thu work?", "modeB": "Can I send you the one-pager?" }
+  },
+
+  "templates": [
+    {
+      "id": "S1xF3",
+      "name": "Sales × PAS",
+      "situation": "sales",
+      "structure": "pas",
+      "whenToUse": "상대의 페인포인트가 명확하게 조사되었을 때",
+      "subjectPattern": "{recipient_company} {pain_topic} 관련",
+      "fields": {
+        "pain_topic": { "type": "string", "required": true, "example": "CS 응답시간" },
+        "industry": { "type": "string", "required": true, "example": "B2C 커머스" },
+        "pain_description": { "type": "string", "required": true, "example": "평균 응답 24시간으로 인한 이탈" },
+        "loss_metric": { "type": "string", "required": true, "example": "월 1.2억 원 이탈 매출" },
+        "similar_customer": { "type": "string", "required": true, "example": "마켓컬리" },
+        "solution_name": { "type": "string", "required": true, "example": "AutoReply AI" },
+        "quant_result": { "type": "string", "required": true, "example": "응답시간 24h → 2h, CSAT 42→78" },
+        "cta_time_option_a": { "type": "string", "required": true, "example": "화요일 오전" },
+        "cta_time_option_b": { "type": "string", "required": true, "example": "목요일 오후" }
+      }
+    },
+    {
+      "id": "S1xF4",
+      "name": "Sales × AIDA",
+      "situation": "sales",
+      "structure": "aida",
+      "whenToUse": "데이터·ROI에 민감한 B2B 의사결정자",
+      "subjectPattern": "{industry} {metric_name} 평균 대비 {gap_percent}% 차이",
+      "fields": {
+        "industry": { "type": "string", "required": true },
+        "metric_name": { "type": "string", "required": true, "example": "전환율" },
+        "gap_percent": { "type": "number", "required": true, "example": 38 },
+        "benchmark_source": { "type": "string", "required": true, "example": "2026 SaaS 벤치마크 리포트" },
+        "similar_customer": { "type": "string", "required": true },
+        "timeframe": { "type": "string", "required": true, "example": "6개월" },
+        "before_metric": { "type": "string", "required": true, "example": "1.8%" },
+        "after_metric": { "type": "string", "required": true, "example": "4.1%" },
+        "asset_name": { "type": "string", "required": true, "example": "1페이지 실험 요약" }
+      }
+    },
+    {
+      "id": "S1xF5",
+      "name": "Sales × Direct",
+      "situation": "sales",
+      "structure": "direct",
+      "whenToUse": "시간 없는 C-level·임원",
+      "subjectPattern": "15분 요청",
+      "fields": {
+        "specific_challenge": { "type": "string", "required": true, "example": "CX 운영 비용 구조" },
+        "similar_customer": { "type": "string", "required": true },
+        "result_summary": { "type": "string", "required": true, "example": "운영비 32% 절감" },
+        "commitment_ask": { "type": "string", "required": true, "default": "다음 주 15분, 가능/불가 회신만" }
+      }
+    },
+    {
+      "id": "S1xF1",
+      "name": "Sales × Quick Question",
+      "situation": "sales",
+      "structure": "quick_question",
+      "whenToUse": "담당자·의사결정권자 미확인 단계",
+      "subjectPattern": "짧은 질문 하나",
+      "fields": {
+        "decision_area": { "type": "string", "required": true, "example": "마케팅 자동화 툴 도입" }
+      }
+    },
+    {
+      "id": "S1xF2",
+      "name": "Sales × Bottom-Up",
+      "situation": "sales",
+      "structure": "third_party",
+      "whenToUse": "임원 직접 접근 어려운 경우, 실무자 경유",
+      "subjectPattern": "{decision_area} 담당자 추천 부탁드립니다",
+      "fields": {
+        "decision_area": { "type": "string", "required": true },
+        "recipient_role_observed": { "type": "string", "required": true, "example": "CS팀 매니저" },
+        "similar_customer": { "type": "string", "required": true },
+        "solution_outcome": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S2xF5",
+      "name": "Partnership × Direct",
+      "situation": "partnership",
+      "structure": "direct",
+      "whenToUse": "공동 캠페인·번들 제안 명확할 때",
+      "subjectPattern": "{sender_company} × {recipient_company} 공동 캠페인 제안",
+      "fields": {
+        "our_asset": { "type": "string", "required": true, "example": "월 12만 구독자 뉴스레터" },
+        "their_asset": { "type": "string", "required": true, "example": "B2B SaaS 리뷰 커뮤니티" },
+        "overlap_evidence": { "type": "string", "required": true, "example": "구독자의 38%가 귀사 고객 페르소나" },
+        "proposal_type": { "type": "string", "required": true, "example": "공동 웨비나 + 리드 교환" },
+        "our_benefit": { "type": "string", "required": true },
+        "their_benefit": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S2xF7",
+      "name": "Partnership × Value-First",
+      "situation": "partnership",
+      "structure": "value_first",
+      "whenToUse": "장기 관계 구축 단계, 선제적 신뢰 쌓기",
+      "subjectPattern": "{recipient_company} 팀에 도움될 것 같아 공유드립니다",
+      "fields": {
+        "their_focus_area": { "type": "string", "required": true },
+        "asset_title": { "type": "string", "required": true, "example": "2026 B2B 리드 벤치마크" },
+        "asset_link": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S2xF4",
+      "name": "Partnership × AIDA",
+      "situation": "partnership",
+      "structure": "aida",
+      "whenToUse": "데이터 기반 번들 제안",
+      "subjectPattern": "공통 고객 {overlap_count}개사 — 공동 솔루션 제안",
+      "fields": {
+        "overlap_count": { "type": "integer", "required": true, "example": 47 },
+        "shared_pain": { "type": "string", "required": true },
+        "our_solution": { "type": "string", "required": true },
+        "their_solution": { "type": "string", "required": true },
+        "projected_arpu_uplift_percent": { "type": "number", "required": false, "example": 18 }
+      }
+    },
+    {
+      "id": "S3xF1",
+      "name": "Networking × Quick Question",
+      "situation": "networking",
+      "structure": "quick_question",
+      "whenToUse": "커피챗 요청",
+      "subjectPattern": "{shared_context} 관련 20분 조언 구합니다",
+      "fields": {
+        "shared_context": { "type": "string", "required": true, "example": "주니어 → 프로덕트 매니저 전환" },
+        "their_recent_artifact": { "type": "string", "required": true, "example": "최근 브런치 글" },
+        "specific_insight": { "type": "string", "required": true, "example": "팀 빌딩 섹션의 OKR 운영법" },
+        "my_context": { "type": "string", "required": true, "example": "백엔드 3년차, PM 전환 고려 중" }
+      }
+    },
+    {
+      "id": "S3xF5",
+      "name": "Networking × Direct (Referral)",
+      "situation": "networking",
+      "structure": "direct",
+      "whenToUse": "레퍼럴·직접 지원 전 질문",
+      "subjectPattern": "{recipient_company} {job_title} 지원 전 질문 드립니다",
+      "fields": {
+        "job_title": { "type": "string", "required": true },
+        "my_core_experience": { "type": "string", "required": true },
+        "jd_match_points": { "type": "array", "items": "string", "required": true, "example": ["Python 백엔드 3년", "Kafka 운영"] },
+        "resume_link": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S3xF2",
+      "name": "Networking × Third-Party (Warm Intro)",
+      "situation": "networking",
+      "structure": "third_party",
+      "whenToUse": "공통 지인 소개 경유",
+      "subjectPattern": "{shared_contact}님 소개로 연락드립니다",
+      "fields": {
+        "shared_contact": { "type": "string", "required": true },
+        "expertise_area": { "type": "string", "required": true },
+        "my_context": { "type": "string", "required": true },
+        "specific_question": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S4xF6",
+      "name": "Content × Before/After",
+      "situation": "content",
+      "structure": "before_after",
+      "whenToUse": "뉴스레터·블로그 유입",
+      "subjectPattern": "{metric_name} {before_value} → {after_value}로 바꾼 {n} 가지 실험",
+      "fields": {
+        "metric_name": { "type": "string", "required": true, "example": "리드 응답률" },
+        "before_value": { "type": "string", "required": true, "example": "8%" },
+        "after_value": { "type": "string", "required": true, "example": "42%" },
+        "n": { "type": "integer", "required": true, "example": 3 },
+        "read_time_min": { "type": "integer", "required": true, "example": 5 },
+        "article_link": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S4xF7",
+      "name": "Content × Value-First (Event)",
+      "situation": "content",
+      "structure": "value_first",
+      "whenToUse": "비공개 이벤트·라운드테이블 초대",
+      "subjectPattern": "{event_date} {topic} 라운드테이블 초대",
+      "fields": {
+        "event_date": { "type": "string", "format": "date", "required": true },
+        "topic": { "type": "string", "required": true },
+        "target_audience": { "type": "string", "required": true, "example": "SaaS 그로스 실무자 15명" },
+        "social_proof_attendees": { "type": "array", "items": "string", "required": true, "example": ["토스 X팀 리드", "당근 Y팀 매니저", "배민 Z"] },
+        "rsvp_link": { "type": "string", "required": true }
+      }
+    },
+    {
+      "id": "S4xF4",
+      "name": "Content × AIDA (Report)",
+      "situation": "content",
+      "structure": "aida",
+      "whenToUse": "리포트·백서 배포",
+      "subjectPattern": "{industry} 2026 벤치마크: {key_number}",
+      "fields": {
+        "industry": { "type": "string", "required": true },
+        "key_number": { "type": "string", "required": true, "example": "상위 25%는 리드 응답률 4.2배" },
+        "sample_size": { "type": "integer", "required": true, "example": 312 },
+        "top_quartile_pattern": { "type": "string", "required": true },
+        "report_link": { "type": "string", "required": true }
+      }
+    }
+  ],
+
+  "ctaModes": {
+    "modeA": {
+      "name": "Call Ask",
+      "pattern": "화요일 오전 or 목요일 오후 15분 통화 가능하실까요?",
+      "useWhen": "시니어 결정권자이며 평가 단계임이 강하게 시사될 때"
+    },
+    "modeB": {
+      "name": "Content Share",
+      "pattern": "관련 {asset_name} 공유드려도 될까요?",
+      "useWhen": "기본값. 허들 낮추기"
+    }
+  },
+
+  "followupSequence": [
+    { "step": 0, "delayDays": 0, "purpose": "메인 발송", "angleShift": false },
+    { "step": 1, "delayDays": 3, "purpose": "가치 추가 (자료·사례)", "angleShift": false },
+    { "step": 2, "delayDays": 7, "purpose": "각도 전환 (다른 효익)", "angleShift": true },
+    { "step": 3, "delayDays": 14, "purpose": "Break-up 메일", "angleShift": true }
+  ]
+}
